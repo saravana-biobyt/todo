@@ -1,33 +1,33 @@
--- Add migration script here
--- =========================
--- EVENT STORE TABLE
--- =========================
-CREATE TABLE events (
+-- Event store
+CREATE TABLE IF NOT EXISTS events (
     aggregate_id TEXT NOT NULL,
-    sequence BIGINT NOT NULL,
+    sequence BIGSERIAL,
     event_type TEXT NOT NULL,
     payload JSONB NOT NULL,
-    metadata JSONB NOT NULL,
-    idempotency_key TEXT,
     created_at TIMESTAMPTZ DEFAULT now(),
     PRIMARY KEY (aggregate_id, sequence)
 );
 
--- =========================
--- SNAPSHOT TABLE
--- =========================
-CREATE TABLE snapshots (
+-- Snapshot store
+CREATE TABLE IF NOT EXISTS snapshots (
     aggregate_id TEXT PRIMARY KEY,
     last_sequence BIGINT NOT NULL,
     payload JSONB NOT NULL,
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- =========================
--- READ MODEL (QUERY SIDE)
--- =========================
-CREATE TABLE todo_read_model (
+-- Read model
+CREATE TABLE IF NOT EXISTS todo_read_model (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
     completed BOOLEAN NOT NULL
 );
+
+-- Worker offset for crash-safe processing
+CREATE TABLE IF NOT EXISTS worker_offset (
+    id INT PRIMARY KEY DEFAULT 1,
+    last_sequence BIGINT NOT NULL
+);
+
+INSERT INTO worker_offset (id, last_sequence) VALUES (1, 0)
+ON CONFLICT DO NOTHING;
