@@ -25,6 +25,14 @@ async fn main() {
 
     append_event(
         &pool,
+        "todo-1",
+        &TodoEvent::Completed,
+    )
+    .await
+    .expect("Failed to append event");
+
+    append_event(
+        &pool,
         "todo-2",
         &TodoEvent::Created {
             title: "Test multi-worker safety".into(),
@@ -33,10 +41,11 @@ async fn main() {
     .await
     .expect("Failed to append event");
 
+    
     for i in 1..=2 {
         let pool_clone = pool.clone();
         task::spawn(async move {
-            println!("🚀 Worker {} started", i);
+            println!(" Worker {} started", i);
             worker::worker(pool_clone, i).await;
         });
     }
